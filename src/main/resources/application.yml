@@ -1,0 +1,107 @@
+# ===== application.yml =====
+spring:
+  application:
+    name: stock
+  # ????? ??
+  profiles:
+    active: local
+
+  # ????? ??
+  datasource:
+    url: jdbc:postgresql://ep-billowing-dream-a1vdy51g-pooler.ap-southeast-1.aws.neon.tech:5432/neondb?sslmode=require
+    username: neondb_owner
+    password: neondb_owner_password
+    driver-class-name: org.postgresql.Driver
+
+    # HikariCP ??? ? ??
+    hikari:
+      minimum-idle: 1
+      maximum-pool-size: 20
+      idle-timeout: 300000
+      pool-name: stockDbHikariCP
+      max-lifetime: 1200000
+      connection-timeout: 30000
+      connection-test-query: SELECT 1
+
+# MyBatis ??
+mybatis:
+  # ?? XML ?? ??
+  mapper-locations: classpath:mapper/**/*Mapper.xml
+  # ?? ?? ???
+  type-aliases-package: com.hwinc.stock
+  # MyBatis ?? ??
+  config-location: classpath:mapper/mybatis-config.xml
+#  # ??
+#  configuration:
+#    # ????? ?? ?? (user_id -> userId)
+#    map-underscore-to-camel-case: true
+#    # SQL ??
+#    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+#    # ?? ??
+#    lazy-loading-enabled: true
+#    aggressive-lazy-loading: false
+#    # ?? ???
+#    default-fetch-size: 100
+#    default-statement-timeout: 30
+
+# ?? ??
+logging:
+  level:
+    com.hwinc.stock: DEBUG  # ?? SQL ??
+    org.springframework.jdbc: DEBUG  # Spring JDBC ??
+    org.mybatis: DEBUG  # MyBatis ??
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+
+---
+# ?? ?? ??
+spring:
+  config:
+    activate:
+      on-profile: local
+  datasource:
+    url: jdbc:postgresql://ep-billowing-dream-a1vdy51g-pooler.ap-southeast-1.aws.neon.tech:5432/neondb?sslmode=require
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+# yaml
+alphavantage:
+  api-key: ${ALPHAVANTAGE_API_KEY}
+  base-url: https://www.alphavantage.co
+
+---
+# ?? ?? ??
+spring:
+  config:
+    activate:
+      on-profile: dev
+  datasource:
+    url: jdbc:postgresql://ep-billowing-dream-a1vdy51g-pooler.ap-southeast-1.aws.neon.tech:5432/neondb?sslmode=require
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+# yaml
+alphavantage:
+  api-key: ${ALPHAVANTAGE_API_KEY}
+  base-url: https://www.alphavantage.co
+
+---
+# ?? ?? ??
+spring:
+  config:
+    activate:
+      on-profile: prod
+  datasource:
+    url: jdbc:postgresql://ep-billowing-dream-a1vdy51g-pooler.ap-southeast-1.aws.neon.tech:5432/neondb?sslmode=require
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
+    hikari:
+      maximum-pool-size: 50
+
+logging:
+  level:
+    com.example.mapper: INFO
+    org.springframework.jdbc: WARN
+    org.mybatis: WARN

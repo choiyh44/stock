@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hwinc.stock.api.repository.StockMapper">
+
+    <!-- 컬럼 목록 (name은 예약어라 항상 "name"으로 이스케이프, select 시 별칭 name 부여) -->
+    <sql id="Base_Column_List">
+        symbol, "name" AS name, exchange, asset_type, ipo_date, delisting_date, status
+    </sql>
+
+    <!-- SELECT -->
+    <select id="findBySymbol" resultType="Stock" parameterType="string">
+        SELECT <include refid="Base_Column_List"/>
+        FROM public.stock
+        WHERE symbol = #{symbol}
+    </select>
+
+    <select id="findAll" resultType="Stock">
+        SELECT <include refid="Base_Column_List"/>
+        FROM public.stock
+        ORDER BY symbol
+    </select>
+
+    <select id="findByStatus" resultType="Stock" parameterType="string">
+        SELECT <include refid="Base_Column_List"/>
+        FROM public.stock
+        WHERE status = #{status}
+        ORDER BY symbol
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM public.stock
+    </select>
+
+    <!-- INSERT -->
+    <insert id="insert" parameterType="com.hwinc.stock.api.dto.Stock">
+        INSERT INTO public.stock (symbol, "name", exchange, asset_type, ipo_date, delisting_date, status)
+        VALUES (#{symbol}, #{name}, #{exchange}, #{assetType}, #{ipoDate}, #{delistingDate}, #{status})
+    </insert>
+
+    <insert id="insertBatch">
+        INSERT INTO public.stock (symbol, "name", exchange, asset_type, ipo_date, delisting_date, status)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.symbol}, #{item.name}, #{item.exchange}, #{item.assetType}, #{item.ipoDate}, #{item.delistingDate}, #{item.status})
+        </foreach>
+    </insert>
+
+    <!-- UPSERT (PostgreSQL) -->
+    <insert id="upsert" parameterType="com.hwinc.stock.api.dto.Stock">
+        INSERT INTO public.stock (symbol, "name", exchange, asset_type, ipo_date, delisting_date, status)
+        VALUES (#{symbol}, #{name}, #{exchange}, #{assetType}, #{ipoDate}, #{delistingDate}, #{status})
+        ON CONFLICT (symbol) DO UPDATE SET
+            "name" = EXCLUDED."name",
+            exchange = EXCLUDED.exchange,
+            asset_type = EXCLUDED.asset_type,
+            ipo_date = EXCLUDED.ipo_date,
+            delisting_date = EXCLUDED.delisting_date,
+            status = EXCLUDED.status
+    </insert>
+
+    <!-- 동적 업데이트: null인 필드는 업데이트하지 않음 -->
+    <update id="update" parameterType="com.hwinc.stock.api.dto.Stock">
+        UPDATE public.stock
+        <set>
+            <if test="name != null">"name" = #{name},</if>
+            <if test="exchange != null">exchange = #{exchange},</if>
+            <if test="assetType != null">asset_type = #{assetType},</if>
+            <if test="ipoDate != null">ipo_date = #{ipoDate},</if>
+            <if test="delistingDate != null">delisting_date = #{delistingDate},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        WHERE symbol = #{symbol}
+    </update>
+
+    <!-- DELETE -->
+    <delete id="deleteBySymbol" parameterType="string">
+        DELETE FROM public.stock WHERE symbol = #{symbol}
+    </delete>
+
+</mapper>

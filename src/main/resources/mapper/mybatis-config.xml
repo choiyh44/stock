@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE configuration PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-config.dtd">
+<configuration>
+    <settings>
+        <!-- 카멜케이스 자동 매핑 -->
+        <setting name="mapUnderscoreToCamelCase" value="true"/>
+<!--
+        &lt;!&ndash; 지연 로딩 활성화 &ndash;&gt;
+        <setting name="lazyLoadingEnabled" value="true"/>
+        &lt;!&ndash; 적극적 지연 로딩 비활성화 &ndash;&gt;
+        <setting name="aggressiveLazyLoading" value="false"/>
+        &lt;!&ndash; null 값 처리 &ndash;&gt;
+        <setting name="callSettersOnNulls" value="true"/>
+        &lt;!&ndash; 로컬 캐시 범위 &ndash;&gt;
+        <setting name="localCacheScope" value="SESSION"/>
+        &lt;!&ndash; JDBC 타입 처리 &ndash;&gt;
+        <setting name="jdbcTypeForNull" value="NULL"/>
+-->
+    </settings>
+
+    <!-- 타입 별칭 -->
+<!--
+    <typeAliases>
+        <typeAlias type="com.example.domain.User" alias="User"/>
+        <typeAlias type="com.example.domain.StockPurchase" alias="StockPurchase"/>
+    </typeAliases>
+-->
+
+    <!-- 타입 핸들러 (PostgreSQL UUID, JSON 등) -->
+<!--
+    <typeHandlers>
+        <typeHandler handler="org.apache.ibatis.type.InstantTypeHandler"/>
+        <typeHandler handler="org.apache.ibatis.type.LocalDateTimeTypeHandler"/>
+        <typeHandler handler="org.apache.ibatis.type.LocalDateTypeHandler"/>
+    </typeHandlers>
+-->
+</configuration>

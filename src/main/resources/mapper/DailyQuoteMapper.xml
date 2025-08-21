@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hwinc.stock.api.repository.DailyQuoteMapper">
+
+    <!-- 공통 컬럼 목록 -->
+    <sql id="Base_Column_List">
+        trade_date, symbol, open, high, low, price, volume, latest_trading_day, previous_close, change, change_percent
+    </sql>
+
+    <!-- 단건 조회: PK -->
+    <select id="selectByPk" resultType="DailyQuote">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM daily_quote
+        WHERE trade_date = #{tradeDate}
+        AND symbol = #{symbol}
+    </select>
+
+    <!-- 심볼 + 날짜구간 조회 -->
+    <select id="selectBySymbolAndDateRange" resultType="DailyQuote">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM daily_quote
+        <where>
+            <if test="symbol != null and symbol != ''">
+                AND symbol = #{symbol}
+            </if>
+
+            <!-- fromDate, toDate 둘 다 있으면 BETWEEN -->
+            <if test="fromDate != null and toDate != null">
+                AND trade_date BETWEEN #{fromDate} AND #{toDate}
+            </if>
+
+            <!-- fromDate만 있으면 이상(>=) -->
+            <if test="fromDate != null and toDate == null">
+                AND trade_date >= #{fromDate}
+            </if>
+
+            <!-- toDate만 있으면 이하(<=) -->
+            <if test="fromDate == null and toDate != null">
+                AND trade_date <![CDATA[<=]]> #{toDate}
+            </if>
+        </where>
+        ORDER BY trade_date ASC
+    </select>
+
+    <!-- 존재 여부 -->
+    <select id="exists" resultType="boolean">
+        SELECT EXISTS(
+        SELECT 1
+        FROM daily_quote
+        WHERE trade_date = #{tradeDate}
+        AND symbol = #{symbol}
+        )
+    </select>
+
+    <!-- 단건 INSERT -->
+    <insert id="insert" parameterType="DailyQuote">
+        INSERT INTO daily_quote (
+        trade_date, symbol, open, high, low, price, volume, latest_trading_day, previous_close, change, change_percent
+        ) VALUES (
+        #{tradeDate}, #{symbol}, #{open}, #{high}, #{low}, #{price}, #{volume}, #{latestTradingDay}, #{previousClose}, #{change}, #{changePercent}
+        )
+    </insert>
+
+    <!-- 단건 UPSERT (PostgreSQL ON CONFLICT) -->
+    <insert id="upsert" parameterType="DailyQuote">
+        INSERT INTO daily_quote (
+        trade_date, symbol, open, high, low, price, volume, latest_trading_day, previous_close, change, change_percent
+        ) VALUES (
+        #{tradeDate}, #{symbol}, #{open}, #{high}, #{low}, #{price}, #{volume}, #{latestTradingDay}, #{previousClose}, #{change}, #{changePercent}
+        )
+        ON CONFLICT (trade_date, symbol) DO UPDATE SET
+        open = EXCLUDED.open,
+        high = EXCLUDED.high,
+        low  = EXCLUDED.low,
+        price = EXCLUDED.price,
+        volume = EXCLUDED.volume,
+        latest_trading_day = EXCLUDED.latest_trading_day,
+        previous_close = EXCLUDED.previous_close,
+        change = EXCLUDED.change,
+        change_percent = EXCLUDED.change_percent
+    </insert>
+
+    <!-- 배치 UPSERT -->
+    <insert id="batchUpsert" parameterType="list">
+        INSERT INTO daily_quote (
+        trade_date, symbol, open, high, low, price, volume, latest_trading_day, previous_close, change, change_percent
+        )
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.tradeDate}, #{item.symbol}, #{item.open}, #{item.high}, #{item.low}, #{item.price}, #{item.volume},
+            #{item.latestTradingDay}, #{item.previousClose}, #{item.change}, #{item.changePercent})
+        </foreach>
+        ON CONFLICT (trade_date, symbol) DO UPDATE SET
+        open = EXCLUDED.open,
+        high = EXCLUDED.high,
+        low  = EXCLUDED.low,
+        price = EXCLUDED.price,
+        volume = EXCLUDED.volume,
+        latest_trading_day = EXCLUDED.latest_trading_day,
+        previous_close = EXCLUDED.previous_close,
+        change = EXCLUDED.change,
+        change_percent = EXCLUDED.change_percent
+    </insert>
+
+    <!-- PK 기반 동적 UPDATE (null 아닌 컬럼만 갱신) -->
+    <update id="updateByPk" parameterType="DailyQuote">
+        UPDATE daily_quote
+        <set>
+            <if test="open != null">open = #{open},</if>
+            <if test="high != null">high = #{high},</if>
+            <if test="low != null">low = #{low},</if>
+            <if test="price != null">price = #{price},</if>
+            <if test="volume != null">volume = #{volume},</if>
+            <if test="latestTradingDay != null">latest_trading_day = #{latestTradingDay},</if>
+            <if test="previousClose != null">previous_close = #{previousClose},</if>
+            <if test="change != null">change = #{change},</if>
+            <if test="changePercent != null">change_percent = #{changePercent},</if>
+        </set>
+        WHERE trade_date = #{tradeDate}
+        AND symbol = #{symbol}
+    </update>
+
+    <!-- 삭제: PK -->
+    <delete id="deleteByPk">
+        DELETE FROM daily_quote
+        WHERE trade_date = #{tradeDate}
+        AND symbol = #{symbol}
+    </delete>
+
+    <!-- 삭제: 심볼 전체 -->
+    <delete id="deleteBySymbol">
+        DELETE FROM daily_quote
+        WHERE symbol = #{symbol}
+    </delete>
+
+    <!-- 삭제: 심볼 + 날짜구간 -->
+    <delete id="deleteBySymbolAndDateRange">
+        DELETE FROM daily_quote
+        WHERE symbol = #{symbol}
+        AND trade_date BETWEEN #{fromDate} AND #{toDate}
+    </delete>
+
+</mapper>
